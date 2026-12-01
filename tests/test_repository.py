@@ -52,4 +52,12 @@ def test_category_stats_after_one_claim(sample_db):
         if name not in ("雨傘", "水壺"):
             assert (stats[name]["總件數"], stats[name]["待認領"], stats[name]["已認領"]) == (0, 0, 0)
 
+def test_mark_claimed_twice_fails_and_keeps_first_claimer(sample_db):
+    assert repository.mark_claimed(sample_db, 1, "小明") is True
+    assert repository.mark_claimed(sample_db, 1, "小華") is False
+
+    item = repository.get_item(sample_db, 1)
+    assert item["status"] == "已認領"
+    assert item["claimer"] == "小明"
+
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
